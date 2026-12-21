@@ -376,9 +376,14 @@
           📋 Este curso atingiu o limite de vagas titulares. Sua inscrição entrará na <strong>Lista de Reserva</strong>.
         </div>
 
-        <label class="lgpd-box" style="margin: 8px 0 14px;">
+        <label class="lgpd-box" style="margin: 8px 0 10px;">
           <input type="checkbox" id="lgpd_aceito_fast" />
-          <span>Autorizo o tratamento dos meus dados cadastrados pelo Sindicato Rural parceiro e pelo SENAR/AR-GO exclusivamente para efetivar minha matrícula neste curso, ciente de que a pré-inscrição transita temporariamente neste portal até a sincronização com o Sindicato e de que eventuais dados sensíveis (raça/cor e PcD) seguem a LGPD (Lei nº 13.709/2018).</span>
+          <span><strong>Aviso de Privacidade:</strong> Os documentos enviados serão utilizados exclusivamente para fins de cadastro, análise e validação das suas informações nesta plataforma, em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Seus dados são armazenados com segurança e não serão compartilhados com terceiros sem autorização, sendo utilizados pelo Sindicato Rural parceiro e pelo SENAR/AR-GO para efetivar sua matrícula (incluindo dados sensíveis de raça/cor e PcD, art. 11 da LGPD).</span>
+        </label>
+
+        <label class="lgpd-box" style="margin: 0 0 14px;">
+          <input type="checkbox" id="whatsapp_opt_in_fast" />
+          <span>Desejo receber lembretes do curso pelo WhatsApp <span style="color:#64748b;font-size:12px;">(opcional)</span></span>
         </label>
 
         <div>
@@ -601,7 +606,11 @@
           </div>
           <label class="lgpd-box">
             <input type="checkbox" id="lgpd_aceito" required />
-            <span>Confirmo que os dados informados são verdadeiros e autorizo seu tratamento pelo Sindicato Rural parceiro e pelo SENAR/AR-GO exclusivamente para efetivação da minha matrícula no treinamento selecionado, incluindo o tratamento específico dos <strong>dados pessoais sensíveis</strong> exigidos na ficha oficial (<strong>raça/cor</strong> e <strong>informações sobre Pessoa com Deficiência — PcD/deficiências</strong>, art. 11 da LGPD). Os dados desta pré-inscrição permanecem em fila transitória apenas até a sincronização local pelo Sindicato.</span>
+            <span><strong>Aviso de Privacidade:</strong> Os documentos enviados serão utilizados exclusivamente para fins de cadastro, análise e validação das suas informações nesta plataforma, em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Seus dados são armazenados com segurança e não serão compartilhados com terceiros sem autorização. Autorizo o tratamento pelo Sindicato Rural parceiro e pelo SENAR/AR-GO para efetivação da minha matrícula, incluindo os <strong>dados pessoais sensíveis</strong> exigidos na ficha oficial (<strong>raça/cor</strong> e <strong>PcD/deficiências</strong>, art. 11 da LGPD), em fila transitória até a sincronização local.</span>
+          </label>
+          <label class="lgpd-box" style="margin-top: 10px;">
+            <input type="checkbox" id="whatsapp_opt_in" />
+            <span>Desejo receber lembretes do curso pelo WhatsApp <span style="color:#64748b;font-size:12px;">(opcional)</span></span>
           </label>
           <div style="margin-top: 14px;">
             <button type="submit" id="submitBtn" class="btn">Enviar Inscrição</button>
@@ -1127,12 +1136,14 @@
       btn.disabled = true;
       btn.textContent = 'Confirmando inscrição...';
 
+      var whatsappFastEl = document.getElementById('whatsapp_opt_in_fast');
       var payload = {
         fast_track: true,
         event_id: document.getElementById('event_id').value,
         cpf: document.getElementById('cpf').value,
         dt_nascimento: birth,
         lgpd_aceito: true,
+        whatsapp_opt_in: Boolean(whatsappFastEl && whatsappFastEl.checked),
       };
 
       apiPost({
@@ -1398,6 +1409,7 @@
         estado_atual: document.getElementById('estado_atual').value,
         municipio_atual: getCityValue('municipio_atual'),
         lgpd_aceito: document.getElementById('lgpd_aceito').checked,
+        whatsapp_opt_in: Boolean(document.getElementById('whatsapp_opt_in') && document.getElementById('whatsapp_opt_in').checked),
       };
 
       var btn = document.getElementById('submitBtn');
