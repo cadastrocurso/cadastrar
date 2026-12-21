@@ -323,7 +323,7 @@
       <div class="card" id="stepCpfCard">
         <h2 id="stepCpfHeading">Passo 1: Curso, CPF e Data de Nascimento</h2>
         <p class="hint" style="margin: -4px 0 12px; font-size: 13px;">
-          Informe seu CPF e Data de Nascimento. Se você já possui cadastro no sistema do SENAR, não precisará preencher o restante do formulário.
+          Formulário de pré-inscrição do Sindicato Rural parceiro para encaminhamento de matrícula ao SENAR/AR-GO. Informe seu CPF e Data de Nascimento: se você já possui cadastro prévio neste Sindicato Rural, não precisará preencher o restante do formulário.
         </p>
         <div class="grid">
           <div class="field" id="eventSelectField">
@@ -367,18 +367,19 @@
       <div id="fastTrackCard" class="card hidden">
         <h2>Passo 2: Confirmação da Inscrição</h2>
         <div class="alert alert-ok">
-          ⚡ <strong>Cadastro encontrado no sistema do SENAR!</strong> (<span id="fastMaskedName">Participante</span>)
+          ⚡ <strong>Cadastro localizado neste Sindicato Rural!</strong> (<span id="fastMaskedName">Participante</span>)
           <br />
-          <span style="font-size:13px;">Você já possui cadastro e não precisa preencher o restante do formulário. Clique abaixo para confirmar sua inscrição.</span>
+          <span style="font-size:13px;">Você já possui cadastro prévio conosco e não precisa preencher o restante do formulário. Confirme abaixo para encaminhar sua inscrição.</span>
         </div>
 
         <div id="fastWaitlistNotice" class="alert alert-warn hidden">
           📋 Este curso atingiu o limite de vagas titulares. Sua inscrição entrará na <strong>Lista de Reserva</strong>.
         </div>
 
-        <p class="hint" style="margin: 8px 0 14px; font-size: 13px;">
-          Ao confirmar, você autoriza o uso dos seus dados cadastrados pelo Sindicato Rural e pelo SENAR para efetivar sua matrícula neste curso (LGPD).
-        </p>
+        <label class="lgpd-box" style="margin: 8px 0 14px;">
+          <input type="checkbox" id="lgpd_aceito_fast" />
+          <span>Autorizo o tratamento dos meus dados cadastrados pelo Sindicato Rural parceiro e pelo SENAR/AR-GO exclusivamente para efetivar minha matrícula neste curso, ciente de que a pré-inscrição transita temporariamente neste portal até a sincronização com o Sindicato e de que eventuais dados sensíveis (raça/cor e PcD) seguem a LGPD (Lei nº 13.709/2018).</span>
+        </label>
 
         <div>
           <button type="button" id="fastSubmitBtn" class="btn" onclick="submitFastTrack()">Confirmar Inscrição</button>
@@ -600,7 +601,7 @@
           </div>
           <label class="lgpd-box">
             <input type="checkbox" id="lgpd_aceito" required />
-            <span>Confirmo que os dados informados são verdadeiros e autorizo seu uso pelo Sindicato Rural e pelo SENAR exclusivamente para efetivação da minha matrícula no treinamento selecionado (LGPD).</span>
+            <span>Confirmo que os dados informados são verdadeiros e autorizo seu tratamento pelo Sindicato Rural parceiro e pelo SENAR/AR-GO exclusivamente para efetivação da minha matrícula no treinamento selecionado, incluindo o tratamento específico dos <strong>dados pessoais sensíveis</strong> exigidos na ficha oficial (<strong>raça/cor</strong> e <strong>informações sobre Pessoa com Deficiência — PcD/deficiências</strong>, art. 11 da LGPD). Os dados desta pré-inscrição permanecem em fila transitória apenas até a sincronização local pelo Sindicato.</span>
           </label>
           <div style="margin-top: 14px;">
             <button type="submit" id="submitBtn" class="btn">Enviar Inscrição</button>
@@ -608,6 +609,12 @@
         </div>
       </fieldset>
     </form>
+
+    <footer style="margin-top: 18px; padding: 12px 14px; font-size: 12px; color: #5b6b5e; text-align: center; line-height: 1.55;">
+      Pré-inscrição operada pelo Sindicato Rural parceiro para cursos do SENAR/AR-GO.
+      Consulte a <a href="https://sistemafaeg.com.br/senar/politicas-de-privacidade" target="_blank" rel="noopener noreferrer" style="color: #1b5e20; font-weight: 600;">Política de Privacidade do SENAR/AR-GO (Sistema FAEG)</a>.
+      Para dúvidas ou exercício de direitos como titular (LGPD), contate o Encarregado de Dados (DPO): <a href="mailto:dpo@sistemafaeg.com.br" style="color: #1b5e20;">dpo@sistemafaeg.com.br</a>.
+    </footer>
   </div>
 
   <script>
@@ -1104,6 +1111,13 @@
       var birth = document.getElementById('dt_nascimento').value;
       if (!birth) {
         errBox.textContent = 'Informe a Data de Nascimento para concluir a inscrição.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      var lgpdFast = document.getElementById('lgpd_aceito_fast');
+      if (!lgpdFast || !lgpdFast.checked) {
+        errBox.textContent = 'Marque a autorização de uso dos dados (LGPD) para confirmar sua inscrição.';
         errBox.classList.remove('hidden');
         return;
       }
