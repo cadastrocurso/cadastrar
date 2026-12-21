@@ -345,6 +345,15 @@
             </div>
           </div>
 
+          <label class="lgpd-box" style="margin-top: 6px;">
+            <input type="checkbox" id="lgpd_aceito" required />
+            <span><strong>Aviso de Privacidade:</strong> Os documentos enviados serão utilizados exclusivamente para fins de cadastro, análise e validação das suas informações nesta plataforma, em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Seus dados são armazenados com segurança e não serão compartilhados com terceiros sem autorização. Autorizo o tratamento pelo Sindicato Rural parceiro e pelo SENAR/AR-GO para efetivação da minha matrícula, incluindo os <strong>dados pessoais sensíveis</strong> exigidos na ficha oficial (<strong>raça/cor</strong> e <strong>PcD/deficiências</strong>, art. 11 da LGPD), em fila transitória até a sincronização local.</span>
+          </label>
+          <label class="lgpd-box" style="margin-top: 4px;">
+            <input type="checkbox" id="whatsapp_opt_in" />
+            <span>Desejo receber lembretes do curso pelo WhatsApp <span style="color:#64748b;font-size:12px;">(opcional)</span></span>
+          </label>
+
           <div id="cpfStepActions">
             <button type="button" id="checkCpfBtn" class="btn" onclick="verifyCpfAndContinue()">Verificar Cadastro e Continuar</button>
           </div>
@@ -375,16 +384,6 @@
         <div id="fastWaitlistNotice" class="alert alert-warn hidden">
           📋 Este curso atingiu o limite de vagas titulares. Sua inscrição entrará na <strong>Lista de Reserva</strong>.
         </div>
-
-        <label class="lgpd-box" style="margin: 8px 0 10px;">
-          <input type="checkbox" id="lgpd_aceito_fast" />
-          <span><strong>Aviso de Privacidade:</strong> Os documentos enviados serão utilizados exclusivamente para fins de cadastro, análise e validação das suas informações nesta plataforma, em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Seus dados são armazenados com segurança e não serão compartilhados com terceiros sem autorização, sendo utilizados pelo Sindicato Rural parceiro e pelo SENAR/AR-GO para efetivar sua matrícula (incluindo dados sensíveis de raça/cor e PcD, art. 11 da LGPD).</span>
-        </label>
-
-        <label class="lgpd-box" style="margin: 0 0 14px;">
-          <input type="checkbox" id="whatsapp_opt_in_fast" />
-          <span>Desejo receber lembretes do curso pelo WhatsApp <span style="color:#64748b;font-size:12px;">(opcional)</span></span>
-        </label>
 
         <div>
           <button type="button" id="fastSubmitBtn" class="btn" onclick="submitFastTrack()">Confirmar Inscrição</button>
@@ -604,15 +603,7 @@
           <div id="fullWaitlistNotice" class="alert alert-warn hidden">
             📋 Este curso atingiu o limite de vagas titulares. Sua inscrição será registrada na <strong>Lista de Reserva</strong>.
           </div>
-          <label class="lgpd-box">
-            <input type="checkbox" id="lgpd_aceito" required />
-            <span><strong>Aviso de Privacidade:</strong> Os documentos enviados serão utilizados exclusivamente para fins de cadastro, análise e validação das suas informações nesta plataforma, em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Seus dados são armazenados com segurança e não serão compartilhados com terceiros sem autorização. Autorizo o tratamento pelo Sindicato Rural parceiro e pelo SENAR/AR-GO para efetivação da minha matrícula, incluindo os <strong>dados pessoais sensíveis</strong> exigidos na ficha oficial (<strong>raça/cor</strong> e <strong>PcD/deficiências</strong>, art. 11 da LGPD), em fila transitória até a sincronização local.</span>
-          </label>
-          <label class="lgpd-box" style="margin-top: 10px;">
-            <input type="checkbox" id="whatsapp_opt_in" />
-            <span>Desejo receber lembretes do curso pelo WhatsApp <span style="color:#64748b;font-size:12px;">(opcional)</span></span>
-          </label>
-          <div style="margin-top: 14px;">
+          <div>
             <button type="submit" id="submitBtn" class="btn">Enviar Inscrição</button>
           </div>
         </div>
@@ -1053,6 +1044,13 @@
         return;
       }
 
+      var lgpdCheck = document.getElementById('lgpd_aceito');
+      if (!lgpdCheck || !lgpdCheck.checked) {
+        errBox.textContent = 'Marque a caixa do Aviso de Privacidade (LGPD) para continuar.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
       var btn = document.getElementById('checkCpfBtn');
       btn.disabled = true;
       btn.textContent = 'Verificando cadastro...';
@@ -1124,9 +1122,9 @@
         return;
       }
 
-      var lgpdFast = document.getElementById('lgpd_aceito_fast');
+      var lgpdFast = document.getElementById('lgpd_aceito');
       if (!lgpdFast || !lgpdFast.checked) {
-        errBox.textContent = 'Marque a autorização de uso dos dados (LGPD) para confirmar sua inscrição.';
+        errBox.textContent = 'Marque a caixa do Aviso de Privacidade (LGPD) para confirmar sua inscrição.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1136,14 +1134,14 @@
       btn.disabled = true;
       btn.textContent = 'Confirmando inscrição...';
 
-      var whatsappFastEl = document.getElementById('whatsapp_opt_in_fast');
+      var whatsappEl = document.getElementById('whatsapp_opt_in');
       var payload = {
         fast_track: true,
         event_id: document.getElementById('event_id').value,
         cpf: document.getElementById('cpf').value,
         dt_nascimento: birth,
         lgpd_aceito: true,
-        whatsapp_opt_in: Boolean(whatsappFastEl && whatsappFastEl.checked),
+        whatsapp_opt_in: Boolean(whatsappEl && whatsappEl.checked),
       };
 
       apiPost({
