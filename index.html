@@ -300,8 +300,8 @@
     </div>
 
     <div id="emptyState" class="card hidden">
-      <h2>Nenhum curso aberto no momento</h2>
-      <p>As inscrições para os próximos treinamentos serão divulgadas em breve nos grupos oficiais do Sindicato Rural.</p>
+      <h2 id="emptyStateTitle">Nenhum curso aberto no momento</h2>
+      <p id="emptyStateDesc">As inscrições para os próximos treinamentos serão divulgadas em breve nos grupos oficiais do Sindicato Rural.</p>
       <p class="hint" style="margin-top:8px;">(Se você é o mobilizador, clique em <strong>Atualizar Formulário 24/7</strong> na aba Eventos do Mobilização Fácil para publicar os cursos abertos.)</p>
     </div>
 
@@ -886,7 +886,14 @@
       loadCities('estado_atual', 'municipio_atual', '');
 
       if (!EVENTS || EVENTS.length === 0) {
-        document.getElementById('heroTitle').textContent = 'Cursos SENAR';
+        document.getElementById('heroTitle').textContent = INITIAL_EVENT_ID
+          ? 'Inscrições Encerradas'
+          : 'Cursos SENAR';
+        if (INITIAL_EVENT_ID) {
+          document.getElementById('emptyStateTitle').textContent = 'Curso indisponível ou encerrado';
+          document.getElementById('emptyStateDesc').textContent =
+            'As inscrições para este curso estão encerradas ou não estão abertas no momento.';
+        }
         document.getElementById('emptyState').classList.remove('hidden');
         return;
       }
@@ -905,7 +912,7 @@
         sel.appendChild(opt);
       });
 
-      var isLocked = LOCKED_EVENT_MODE && matchedInitial;
+      var isLocked = (LOCKED_EVENT_MODE && matchedInitial) || EVENTS.length === 1;
       document.getElementById('eventSelectField').classList.toggle('hidden', isLocked);
       document.getElementById('stepCpfHeading').textContent = isLocked
         ? 'Passo 1: CPF e Data de Nascimento'
