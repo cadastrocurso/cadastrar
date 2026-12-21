@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inscrição SENAR - Cursos Gratuitos</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     :root {
       --primary: #047857;
@@ -354,6 +355,17 @@
             <span>Desejo receber lembretes do curso pelo WhatsApp <span style="color:#64748b;font-size:12px;">(opcional)</span></span>
           </label>
 
+          <div style="margin-top: 6px;">
+            <div
+              class="cf-turnstile"
+              data-sitekey="0x4AAAAAAG7RRZTUuX2iZaEL"
+              data-callback="onTurnstileSuccess"
+              data-expired-callback="onTurnstileExpired"
+              data-error-callback="onTurnstileExpired"
+              data-language="pt-BR"
+            ></div>
+          </div>
+
           <div id="cpfStepActions">
             <button type="button" id="checkCpfBtn" class="btn" onclick="verifyCpfAndContinue()">Verificar Cadastro e Continuar</button>
           </div>
@@ -631,6 +643,26 @@
     var EVENTS = [];
     var ORGANIZATION_NAME = '';
     var CURRENT_IS_WAITLIST = false;
+    var TURNSTILE_SITE_KEY = '0x4AAAAAAG7RRZTUuX2iZaEL';
+    var TURNSTILE_TOKEN = '';
+    var HUMAN_PASS_TOKEN = '';
+
+    function onTurnstileSuccess(token) {
+      TURNSTILE_TOKEN = token || '';
+    }
+
+    function onTurnstileExpired() {
+      TURNSTILE_TOKEN = '';
+    }
+
+    function resetTurnstileWidget() {
+      TURNSTILE_TOKEN = '';
+      if (window.turnstile && typeof window.turnstile.reset === 'function') {
+        try {
+          window.turnstile.reset();
+        } catch (e) {}
+      }
+    }
 
     var ESTADOS = [
       ['AC', 'Acre'], ['AL', 'Alagoas'], ['AM', 'Amazonas'], ['AP', 'Amapá'],
@@ -952,6 +984,8 @@
       document.getElementById('cpfLockedActions').classList.add('hidden');
       document.getElementById('checkCpfBtn').disabled = false;
       document.getElementById('checkCpfBtn').textContent = 'Verificar Cadastro e Continuar';
+      HUMAN_PASS_TOKEN = '';
+      resetTurnstileWidget();
     }
 
     function resetFormForAnother() {
@@ -1051,6 +1085,12 @@
         return;
       }
 
+      if (!TURNSTILE_TOKEN) {
+        errBox.textContent = 'Confirme a verificação "Não sou um robô" antes de continuar.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
       var btn = document.getElementById('checkCpfBtn');
       btn.disabled = true;
       btn.textContent = 'Verificando cadastro...';
@@ -1061,6 +1101,7 @@
         event_id: eventId,
         cpf: cpf,
         dt_nascimento: birth,
+        turnstile_token: TURNSTILE_TOKEN,
       })
         .then(function (res) {
           btn.disabled = false;
@@ -1069,8 +1110,11 @@
           if (!res || !res.ok) {
             errBox.textContent = (res && res.message) ? res.message : 'Não foi possível verificar o cadastro.';
             errBox.classList.remove('hidden');
+            resetTurnstileWidget();
             return;
           }
+
+          HUMAN_PASS_TOKEN = res.humanToken || '';
 
           document.getElementById('cpf').readOnly = true;
           document.getElementById('dt_nascimento').readOnly = true;
@@ -1100,6 +1144,7 @@
           btn.textContent = 'Verificar Cadastro e Continuar';
           errBox.textContent = (err && err.message) ? err.message : 'Erro ao consultar cadastro.';
           errBox.classList.remove('hidden');
+          resetTurnstileWidget();
         });
     }
 
@@ -1147,6 +1192,8 @@
       apiPost({
         action: 'submit_registration',
         slug: PORTAL_SLUG,
+        human_token: HUMAN_PASS_TOKEN,
+        turnstile_token: TURNSTILE_TOKEN,
         payload: payload,
       })
         .then(function (res) {
@@ -1418,6 +1465,8 @@
       apiPost({
         action: 'submit_registration',
         slug: PORTAL_SLUG,
+        human_token: HUMAN_PASS_TOKEN,
+        turnstile_token: TURNSTILE_TOKEN,
         payload: payload,
       })
         .then(function (res) {
